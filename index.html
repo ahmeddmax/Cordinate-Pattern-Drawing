@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinate Pattern Drawing</title>
+    <meta name="description" content="A tool to visualize seismic survey points gracefully and effectively.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <main class="app-container map-hidden" id="app-container">
+        <aside class="sidebar">
+            <header class="logo">
+                <div class="logo-icon"></div>
+                <h1>Seismic Visualizer</h1>
+                <span class="project-name-display" id="project-name-display"></span>
+                
+                <button class="map-toggle-btn" id="vaps-warnings-btn" title="3D Vibrator Warnings">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </button>
+                <button class="map-toggle-btn" id="open-dashboard-btn" title="Dashboard" style="color: #38bdf8;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </button>
+                <button class="map-toggle-btn" id="qc-settings-btn" title="QC Settings">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+                <button class="map-toggle-btn" id="map-toggle-btn" title="Show/Hide Map">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7">
+                        </path>
+                    </svg>
+                </button>
+            </header>
+
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" data-tab="tab-data">Data</button>
+                <button class="sidebar-tab" data-tab="tab-vaps">VAPS</button>
+
+                <button class="sidebar-tab" data-tab="tab-qc">Vib QC</button>
+                <button class="sidebar-tab" data-tab="tab-obs">Observer</button>
+                <button class="sidebar-tab" data-tab="tab-cog">COG Data</button>
+            </div>
+
+            <!-- ===== TAB: Data (main) ===== -->
+            <div class="tab-content active" id="tab-data">
+
+                <section class="upload-section">
+                    <h2>Batch Upload</h2>
+                    <div class="dropzone batch-dropzone" id="batch-dropzone">
+                        <div class="dropzone-content">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            <p>Drop <strong>All Project Files</strong> Here</p>
+                            <span class="file-name" style="font-size:0.65rem; opacity:0.5">SPS, VAPS, RPS, COG, APS, OBS
+                                — auto-detected</span>
+                        </div>
+                        <input type="file" id="batch-file-input" multiple accept="*">
+                    </div>
+                    <div id="batch-log" class="batch-log hidden"></div>
+                </section>
+
+                <section class="upload-section">
+                    <h2>Data Sources</h2>
+
+                    <div class="dropzone" id="sps-dropzone">
+                        <div class="dropzone-content">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p>Drop <strong>SPS</strong> File Here</p>
+                            <span class="file-name" id="sps-file-name">No file selected</span>
+                        </div>
+                        <input type="file" id="sps-file-input" accept=".s01,.sps,.txt,*">
+                    </div>
+
+                    <div class="dropzone" id="vaps-dropzone">
+                        <div class="dropzone-content">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p>Drop <strong>VAPS</strong> File Here</p>
+                            <span class="file-name" id="vaps-file-name">No file selected</span>
+                        </div>
+                        <input type="file" id="vaps-file-input" accept=".vaps,.txt,*">
+                    </div>
+
+                    <div class="dropzone" id="rps-dropzone">
+                        <div class="dropzone-content">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p>Drop <strong>RPS</strong> File Here</p>
+                            <span class="file-name" id="rps-file-name">No file selected</span>
+                        </div>
+                        <input type="file" id="rps-file-input" accept=".rps,.txt,*">
+                    </div>
+
+                    <div class="dropzone" id="aps-dropzone">
+                        <div class="dropzone-content">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p>Drop <strong>APS</strong> File Here</p>
+                            <span class="file-name" id="aps-file-name">No file selected</span>
+                        </div>
+                        <input type="file" id="aps-file-input" accept=".aps,.txt,*">
+                    </div>
+
+                    <div class="dropzone" id="cog-dropzone">
+                        <div class="dropzone-content">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p>Drop <strong>COG</strong> File Here</p>
+                            <span class="file-name" id="cog-file-name">No file selected</span>
+                        </div>
+                        <input type="file" id="cog-file-input" accept=".cog,.txt,*">
+                    </div>
+                </section>
+
+                <section class="stats-section">
+                    <h2>Statistics</h2>
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">SPS Points</span>
+                            <span class="stat-value" id="sps-count">0</span>
+                        </div>
+                        <div class="stat-card highlight">
+                            <span class="stat-label">VAPS Points</span>
+                            <span class="stat-value" id="vaps-count">0</span>
+                        </div>
+                        <div class="stat-card rps-stat">
+                            <span class="stat-label">RPS Receivers</span>
+                            <span class="stat-value" id="rps-count">0</span>
+                        </div>
+                        <div class="stat-card cog-stat">
+                            <span class="stat-label">COG Records</span>
+                            <span class="stat-value" id="cog-count">0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="search-section">
+                    <h2>Find Point</h2>
+                    <div class="search-card">
+                        <div class="search-inputs">
+                            <input type="text" id="search-line" class="modern-input search-field"
+                                placeholder="Line (e.g. 8.0)">
+                            <input type="text" id="search-point" class="modern-input search-field"
+                                placeholder="Point (e.g. 3019.0)">
+                        </div>
+                        <button class="action-btn" id="search-btn">Jump to Point</button>
+                        <div id="search-error" class="error-text hidden">Point not found</div>
+                    </div>
+                </section>
+
+                <section class="legend-section">
+                    <h2>Legend</h2>
+                    <div class="legend-item">
+                        <span class="legend-color sps-color"></span>
+                        <span>Planned Point (SPS)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color vaps-color"></span>
+                        <span>Recorded Vibrator (VAPS)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color rps-color"></span>
+                        <span>Receiver Point (RPS) +</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color cog-color-legend"></span>
+                        <span>COG Position ◆</span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== TAB: VAPS ===== -->
+            <div class="tab-content" id="tab-vaps">
+                <section class="panel-section">
+                    <div class="vaps-tab-header">
+                        <h2>VAPS Data <span class="badge" id="vaps-tab-badge">0</span></h2>
+                        <div class="vaps-tab-controls">
+                            <input type="text" id="vaps-searchbox" class="modern-input searchbox"
+                                placeholder="Search Line / Point...">
+                            <select id="vaps-line-filter" class="modern-input vaps-line-select">
+                                <option value="all">All Lines</option>
+                            </select>
+                            <button class="action-btn" id="vaps-analyze-btn">Analyze</button>
+                            <div class="col-toggle-wrap">
+                                <button class="action-btn col-toggle-btn" id="vaps-col-toggle-btn"
+                                    title="Show/Hide Columns">☰</button>
+                                <div class="col-toggle-dropdown hidden" id="vaps-col-dropdown">
+                                    <label><input type="checkbox" data-col-idx="0" checked> Line</label>
+                                    <label><input type="checkbox" data-col-idx="1" checked> Point</label>
+                                    <label><input type="checkbox" data-col-idx="2" checked> PtIdx</label>
+                                    <label><input type="checkbox" data-col-idx="3" checked> AcqNb</label>
+                                    <label><input type="checkbox" data-col-idx="4" checked> Fleet#</label>
+                                    <label><input type="checkbox" data-col-idx="5" checked> Vib#</label>
+                                    <label><input type="checkbox" data-col-idx="6" checked> Drive</label>
+                                    <label><input type="checkbox" data-col-idx="7" checked> AvgPh</label>
+                                    <label><input type="checkbox" data-col-idx="8" checked> PkPh</label>
+                                    <label><input type="checkbox" data-col-idx="9" checked> AvgDst</label>
+                                    <label><input type="checkbox" data-col-idx="10" checked> PkDst</label>
+                                    <label><input type="checkbox" data-col-idx="11" checked> AvgF</label>
+                                    <label><input type="checkbox" data-col-idx="12" checked> PkF</label>
+                                    <label><input type="checkbox" data-col-idx="13" checked> Day</label>
+                                    <label><input type="checkbox" data-col-idx="14" checked> Time</label>
+                                    <label><input type="checkbox" data-col-idx="15"> Easting</label>
+                                    <label><input type="checkbox" data-col-idx="16"> Northing</label>
+                                    <label><input type="checkbox" data-col-idx="17"> Elev</label>
+                                    <label><input type="checkbox" data-col-idx="18"> OffInL</label>
+                                    <label><input type="checkbox" data-col-idx="19"> OffXL</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="panel-hint" id="vaps-tab-hint">Upload a <strong>.vaps</strong> file to see raw data and
+                        analysis.
+                        <span style="float:right; opacity:0.8;">💡 Use <strong>Click / Ctrl+Click / Shift+Click</strong>
+                            to select rows. Press <strong>Delete</strong> to remove.</span>
+                    </p>
+
+                    <div class="vaps-table-wrapper" id="vaps-table-wrapper">
+                        <table class="data-table" id="vaps-detail-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-col="lineName">Line</th>
+                                    <th class="sortable" data-col="pointNumber">Point</th>
+                                    <th class="sortable" data-col="pointIndex">PtIdx</th>
+                                    <th class="sortable" data-col="acquisitionNb">AcqNb</th>
+                                    <th class="sortable" data-col="fleetNum">Fleet#</th>
+                                    <th class="sortable" data-col="vibratorNum">Vib#</th>
+                                    <th class="sortable" data-col="driveLevel">Drive</th>
+                                    <th class="sortable" data-col="avgPhase">AvgPh</th>
+                                    <th class="sortable" data-col="peakPhase">PkPh</th>
+                                    <th class="sortable" data-col="avgDist">AvgDst</th>
+                                    <th class="sortable" data-col="peakDist">PkDst</th>
+                                    <th class="sortable" data-col="avgForce">AvgF</th>
+                                    <th class="sortable" data-col="peakForce">PkF</th>
+                                    <th class="sortable" data-col="dayOfYear">Day</th>
+                                    <th class="sortable" data-col="timeStr">Time</th>
+                                    <th class="sortable col-hidden" data-col="x">Easting</th>
+                                    <th class="sortable col-hidden" data-col="y">Northing</th>
+                                    <th class="sortable col-hidden" data-col="elevation">Elev</th>
+                                    <th class="sortable col-hidden" data-col="offsetInline">OffInL</th>
+                                    <th class="sortable col-hidden" data-col="offsetCrossline">OffXL</th>
+                                    <th id="vaps-qc-col" class="hidden">QC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vaps-detail-body"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Stats Footer -->
+                    <div class="vaps-stats-bar hidden" id="vaps-stats-bar">
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Valid Points</span>
+                            <span class="vaps-stat-value" id="vs-valid">0</span>
+                            <span class="vaps-stat-range" id="vs-valid-range"></span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label">Rej. Phase</span>
+                            <span class="vaps-stat-value" id="vs-rej-phase">0</span>
+                            <button class="view-all-btn hidden" id="vs-rej-phase-btn">View All <span
+                                    class="arrow">↗</span></button>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label">Rej. Dist</span>
+                            <span class="vaps-stat-value" id="vs-rej-dist">0</span>
+                            <button class="view-all-btn hidden" id="vs-rej-dist-btn">View All <span
+                                    class="arrow">↗</span></button>
+                        </div>
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Cancel Sweeps</span>
+                            <span class="vaps-stat-value" id="vs-cancel">0</span>
+                        </div>
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Total Time</span>
+                            <span class="vaps-stat-value" id="vs-time">&mdash;</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+
+
+            <!-- ===== TAB: Vibrator QC ===== -->
+            <div class="tab-content" id="tab-qc">
+                <section class="panel-section">
+                    <div class="aps-tab-header">
+                        <h2>Vibrator QC <span class="badge" id="aps-count-badge">0</span></h2>
+                        <div class="aps-tab-controls vaps-tab-controls">
+                            <input type="text" id="aps-searchbox" class="modern-input searchbox"
+                                placeholder="Search Line / Point...">
+                            <select id="aps-line-filter" class="modern-input vaps-line-select">
+                                <option value="all">All Lines</option>
+                            </select>
+                            <button class="action-btn" id="aps-analyze-btn">Analyze</button>
+                            <div class="col-toggle-wrap">
+                                <button class="action-btn col-toggle-btn" id="aps-col-toggle-btn"
+                                    title="Show/Hide Columns">☰</button>
+                                <div class="col-toggle-dropdown hidden" id="aps-col-dropdown">
+                                    <label><input type="checkbox" data-col-idx="0" checked> Line</label>
+                                    <label><input type="checkbox" data-col-idx="1" checked> Point</label>
+                                    <label><input type="checkbox" data-col-idx="2" checked> Vib#</label>
+                                    <label><input type="checkbox" data-col-idx="3" checked> Drive</label>
+                                    <label><input type="checkbox" data-col-idx="4" checked> AvgPh</label>
+                                    <label><input type="checkbox" data-col-idx="5" checked> PkPh</label>
+                                    <label><input type="checkbox" data-col-idx="6" checked> AvgDst</label>
+                                    <label><input type="checkbox" data-col-idx="7" checked> PkDst</label>
+                                    <label><input type="checkbox" data-col-idx="8" checked> AvgFrc</label>
+                                    <label><input type="checkbox" data-col-idx="9" checked> PkFrc</label>
+                                    <label><input type="checkbox" data-col-idx="10" checked> Stiff</label>
+                                    <label><input type="checkbox" data-col-idx="11" checked> Visc</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="panel-hint" id="aps-tab-hint">Upload an <strong>.aps</strong> file to see vibrator quality
+                        metrics.
+                        <span style="float:right; opacity:0.8;">💡 Use <strong>Click / Ctrl+Click / Shift+Click</strong>
+                            to select rows. Press <strong>Delete</strong> to remove.</span>
+                    </p>
+                    <div class="aps-table-wrapper vaps-table-wrapper" id="qc-table-wrapper">
+                        <table class="data-table" id="qc-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-col="lineName">Line</th>
+                                    <th class="sortable" data-col="pointNumber">Point</th>
+                                    <th class="sortable" data-col="vibNum">Vib#</th>
+                                    <th class="sortable" data-col="drive">Drive%</th>
+                                    <th class="sortable" data-col="avgPhase">AvgPh°</th>
+                                    <th class="sortable" data-col="peakPhase">PkPh°</th>
+                                    <th class="sortable" data-col="avgDist">AvgDst%</th>
+                                    <th class="sortable" data-col="peakDist">PkDst%</th>
+                                    <th class="sortable" data-col="avgForce">AvgFrc%</th>
+                                    <th class="sortable" data-col="peakForce">PkFrc%</th>
+                                    <th class="sortable" data-col="stiffness">Stiff</th>
+                                    <th class="sortable" data-col="viscosity">Visc</th>
+                                </tr>
+                            </thead>
+                            <tbody id="qc-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- APS Stats Footer -->
+                    <div class="vaps-stats-bar hidden" id="aps-stats-bar">
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Total Valid</span>
+                            <span class="vaps-stat-value" id="as-valid">0</span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label">Rej. Phase</span>
+                            <span class="vaps-stat-value" id="as-rej-phase">0</span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label">Rej. Dist</span>
+                            <span class="vaps-stat-value" id="as-rej-dist">0</span>
+                        </div>
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Skipped</span>
+                            <span class="vaps-stat-value" id="as-skipped">0</span>
+                        </div>
+                    </div>
+
+                    <!-- APS Charts -->
+                    <div class="aps-charts-container hidden" id="aps-charts-container">
+                        <div class="aps-chart-card">
+                            <h3>Per-Vibrator Performance</h3>
+                            <div style="position:relative; height:200px;">
+                                <canvas id="aps-chart-vibrator"></canvas>
+                            </div>
+                        </div>
+                        <div class="aps-chart-card">
+                            <h3>Threshold Violations</h3>
+                            <div style="position:relative; height:200px;">
+                                <canvas id="aps-chart-status"></canvas>
+                            </div>
+                        </div>
+                        <div class="aps-chart-card">
+                            <h3>Phase Distribution</h3>
+                            <div style="position:relative; height:200px;">
+                                <canvas id="aps-chart-phase"></canvas>
+                            </div>
+                        </div>
+                        <div class="aps-chart-card">
+                            <h3>Distortion Distribution</h3>
+                            <div style="position:relative; height:200px;">
+                                <canvas id="aps-chart-dist"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== TAB: Observer Log ===== -->
+            <div class="tab-content" id="tab-obs">
+                <section class="panel-section">
+                    <div class="vaps-tab-header">
+                        <h2>Observer Log <span class="badge" id="obs-count-badge">0</span></h2>
+                        <div class="vaps-tab-controls">
+                            <input type="text" id="obs-searchbox" class="modern-input searchbox" placeholder="Search Line / Point...">
+                            <select id="obs-line-filter" class="modern-input vaps-line-select">
+                                <option value="all">All Lines</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p class="panel-hint">Observer log records loaded from the <strong>.obs</strong> file.</p>
+                    <div class="obs-table-wrapper" id="obs-table-wrapper">
+                        <table class="data-table" id="obs-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-col="fileNum">File#</th>
+                                    <th class="sortable" data-col="shotNum">Shot#</th>
+                                    <th class="sortable" data-col="lineName">Line</th>
+                                    <th class="sortable" data-col="pointNumber">Point</th>
+                                    <th class="sortable" data-col="pointIndex">Idx</th>
+                                    <th class="sortable" data-col="deviation">Dev.</th>
+                                    <th class="sortable" data-col="comment">Comment</th>
+                                    <th class="sortable" data-col="cogState">COG</th>
+                                    <th class="sortable" data-col="recordType">Type</th>
+                                </tr>
+                            </thead>
+                            <tbody id="obs-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- OBS Stats Footer -->
+                    <div class="vaps-stats-bar hidden" id="obs-stats-bar">
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Total Records</span>
+                            <span class="vaps-stat-value" id="obs-total">0</span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label" style="color: #ef4444;">Void</span>
+                            <span class="vaps-stat-value" id="obs-void">0</span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label" style="color: #f59e0b;">Repeats</span>
+                            <span class="vaps-stat-value" id="obs-repeats">0</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== TAB: COG Data ===== -->
+            <div class="tab-content" id="tab-cog">
+                <section class="panel-section">
+                    <div class="vaps-tab-header">
+                        <h2>COG Records <span class="badge" id="cog-tab-badge">0</span></h2>
+                        <div class="vaps-tab-controls">
+                            <input type="text" id="cog-searchbox" class="modern-input searchbox" placeholder="Search Line / Point...">
+                            <select id="cog-line-filter" class="modern-input vaps-line-select">
+                                <option value="all">All Lines</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <p class="panel-hint">Upload a <strong>.cog</strong> file to view detailed coordinate and deviation states.</p>
+
+                    <div class="vaps-table-wrapper" id="cog-table-wrapper" style="max-height: calc(100vh - 200px);">
+                        <table class="data-table" id="cog-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-col="lineName">Line</th>
+                                    <th class="sortable" data-col="pointNumber">Point</th>
+                                    <th class="sortable" data-col="pointIndex">Idx</th>
+                                    <th class="sortable" data-col="cogState">State</th>
+                                    <th class="sortable" data-col="x">Easting</th>
+                                    <th class="sortable" data-col="y">Northing</th>
+                                    <th class="sortable" data-col="elevation">Elev</th>
+                                    <th class="sortable" data-col="deviation">Deviation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cog-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- COG Stats Footer -->
+                    <div class="vaps-stats-bar hidden" id="cog-stats-bar">
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label">Total Records</span>
+                            <span class="vaps-stat-value" id="cs-total">0</span>
+                        </div>
+                        <div class="vaps-stat">
+                            <span class="vaps-stat-label" style="color: #10b981;">Actual COG</span>
+                            <span class="vaps-stat-value" id="cs-actual">0</span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label" style="color: #f59e0b;">Estimated</span>
+                            <span class="vaps-stat-value" id="cs-estimated">0</span>
+                        </div>
+                        <div class="vaps-stat rejected">
+                            <span class="vaps-stat-label" style="color: #ef4444;">Missing/Bad</span>
+                            <span class="vaps-stat-value" id="cs-missing">0</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+        </aside>
+
+        <!-- ===== GLOBAL QC SETTINGS MODAL ===== -->
+        <div class="settings-overlay hidden" id="settings-overlay">
+            <div class="settings-modal" id="settings-modal">
+                <div class="settings-modal-header">
+                    <h2>⚙️ Project & QC Settings</h2>
+                    <button class="settings-close-btn" id="settings-close-btn">&times;</button>
+                </div>
+                <div class="settings-modal-body">
+                    <div class="settings-group">
+                        <label class="settings-label">Project Name</label>
+                        <input type="text" id="qc-project-name" class="modern-input"
+                            placeholder="Enter project name...">
+                    </div>
+                    <hr class="settings-divider">
+                    <h3 class="settings-section-title">QC Acceptance Criteria</h3>
+                    <div class="settings-grid">
+                        <div class="settings-group">
+                            <label class="settings-label">Peak Phase (max °)</label>
+                            <input type="number" id="qc-peak-phase" class="modern-input qc-input" value="12" min="0"
+                                step="1">
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Peak Distortion (max %)</label>
+                            <input type="number" id="qc-peak-dist" class="modern-input qc-input" value="15" min="0"
+                                step="1">
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Drive Level (min %)</label>
+                            <input type="number" id="qc-drive-min" class="modern-input qc-input" value="70" min="0"
+                                max="100" step="1">
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Drive Level (max %)</label>
+                            <input type="number" id="qc-drive-max" class="modern-input qc-input" value="100" min="0"
+                                max="100" step="1">
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Sweeps per Point</label>
+                            <input type="number" id="qc-sweeps-per-point" class="modern-input qc-input" value="8"
+                                min="1" step="1">
+                            <span class="qc-hint">Total sweeps in a complete point (e.g. 2 sweeps × 4 vibs = 8)</span>
+                        </div>
+                        <div class="settings-group">
+                            <label class="settings-label">Distortion Tolerance (%)</label>
+                            <input type="number" id="qc-dist-pct" class="modern-input qc-input" value="50" min="0"
+                                max="100" step="5">
+                            <span class="qc-hint">% of sweeps allowed above peak distortion</span>
+                        </div>
+                    </div>
+
+                    <hr class="settings-divider">
+                    <h3 class="settings-section-title">Map Settings</h3>
+                    <div class="settings-grid">
+                        <div class="settings-group" style="grid-column: span 2;">
+                            <label class="settings-label">SPS COG Diameter (m)</label>
+                            <input type="number" id="cog-diameter" class="modern-input qc-input" value="50" min="1" step="1">
+                            <span class="qc-hint" style="margin-top:4px; display:block;">Outer circle for source points</span>
+                        </div>
+                    </div>
+
+                    <button class="action-btn" id="qc-apply-btn" style="margin-top:16px; width:100%">Apply &
+                        Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="resizer" class="resizer"></div>
+
+        <section class="canvas-container" id="canvas-wrapper">
+            <div class="toolbar">
+                <button id="zoom-in" title="Zoom In">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                    </svg>
+                </button>
+                <button id="zoom-box-btn" title="Rectangle Zoom" class="tool-toggle">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 4h4v2H6v2H4V4zm12 0h4v4h-2V6h-2V4zM4 16h2v2h2v2H4v-4zm14 2h-2v2h4v-4h-2v2zM9 9h6v6H9V9z">
+                        </path>
+                    </svg>
+                </button>
+                <button id="measure-btn" title="Measure Distance" class="tool-toggle">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 4h12M6 20h12M9 4v16M15 4v16M4 12h16"></path>
+                    </svg>
+                </button>
+                <button id="zoom-out" title="Zoom Out">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"></path>
+                    </svg>
+                </button>
+                <button id="reset-view" title="Reset View">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
+                        </path>
+                    </svg>
+                </button>
+                <div class="toolbar-separator"></div>
+                <button id="toggle-tooltip" title="Toggle Tooltip" class="tool-toggle active">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                        </path>
+                    </svg>
+                </button>
+                <button id="toggle-statusbar" title="Toggle Status Bar">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="canvas-placeholder" id="canvas-placeholder">
+                <div class="placeholder-icon"></div>
+                <p>Upload files to instantly visualize pattern coordinate data</p>
+                <span class="placeholder-subtext">Supports drag & drop</span>
+            </div>
+
+            <canvas id="map-canvas"></canvas>
+
+            <!-- Floating tooltip for mouse interaction -->
+            <div id="tooltip" class="tooltip hidden"></div>
+
+            <!-- Bottom Status Bar -->
+            <div id="status-bar" class="status-bar hidden">
+                <div class="status-bar-content" id="status-bar-content">
+                    <span class="status-placeholder">Hover over a point to see details</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== GENERIC LIST VIEWER MODAL ===== -->
+        <div class="settings-overlay hidden" id="list-viewer-overlay">
+            <div class="list-viewer-modal" id="list-viewer-modal">
+                <div class="settings-modal-header">
+                    <h2 id="list-viewer-title">📋 List Details</h2>
+                    <button class="settings-close-btn" id="list-viewer-close-btn">&times;</button>
+                </div>
+                <div class="list-viewer-body">
+                    <div class="list-viewer-count" id="list-viewer-count">Total: 0</div>
+                    <ul class="list-viewer-ul" id="list-viewer-ul"></ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== VAPS 3D WARNINGS MODAL ===== -->
+        <div class="settings-overlay hidden" id="vaps-warnings-overlay">
+            <div class="settings-modal" style="max-width: 95vw; width: 1400px; height: 90vh; display: flex; flex-direction: column;">
+                <div class="settings-modal-header" style="flex-shrink: 0;">
+                    <h2>⚠️ 3D Vibrator Hardware Warnings</h2>
+                    <button class="settings-close-btn" id="vaps-warnings-close-btn">&times;</button>
+                </div>
+                <div class="settings-modal-body" style="padding: 0; display: flex; flex: 1; overflow: hidden; background: #0f1016;">
+                    
+                    <!-- Left Sidebar: Vib List -->
+                    <div style="width: 250px; background: rgba(0,0,0,0.3); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column;">
+                        <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: bold; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center;">
+                            Select Vibrator
+                            <div class="badge" id="vaps-warnings-total">0 Vibs</div>
+                        </div>
+                        <div id="vaps-warnings-sidebar" style="flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 5px;">
+                            <!-- Dynamically populated buttons -->
+                        </div>
+                    </div>
+                    
+                    <!-- Right Content: 3D Viewer & Stats -->
+                    <div style="flex: 1; position: relative; display: flex; flex-direction: column;">
+                        
+                        <div id="vaps-warnings-stats-banner" style="padding: 15px; background: rgba(56, 189, 248, 0.05); border-bottom: 1px solid rgba(56, 189, 248, 0.1); text-align: center; font-size: 1.1em; color: var(--secondary-color); font-weight: bold;">
+                            Select a vibrator from the list to view its footprint
+                        </div>
+                        
+                        <!-- 3D Viewport -->
+                        <div style="flex: 1; position: relative; overflow: hidden;" id="vaps-3d-container">
+                            <model-viewer 
+                                id="vib-3d-viewer" 
+                                src="vib.glb" 
+                                camera-controls 
+                                auto-rotate 
+                                tone-mapping="neutral" 
+                                shadow-intensity="1" 
+                                style="width: 100%; height: 100%; background-color: transparent; --poster-color: transparent;">
+                                
+                                <!-- Hotspots -->
+                                <button slot="hotspot-mass" class="vib-hotspot hidden" data-position="-0.03 0.02 0.05" data-normal="0 1 0">
+                                    <div class="hotspot-pulse mass-pulse"></div>
+                                    <div class="hotspot-label">Mass Error <span class="hotspot-count" id="hs-count-mass">0</span></div>
+                                </button>
+                                
+                                <button slot="hotspot-plate" class="vib-hotspot hidden" data-position="0.04 -0.17 0.23" data-normal="0 1 0">
+                                    <div class="hotspot-pulse plate-pulse"></div>
+                                    <div class="hotspot-label">Plate Error <span class="hotspot-count" id="hs-count-plate">0</span></div>
+                                </button>
+                                
+                            </model-viewer>
+                            
+                            <!-- Custom HUD Canvas for other warnings -->
+                            <canvas id="vaps-warnings-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;"></canvas>
+                            
+                            <!-- Calibration Helper -->
+                            <div id="vib-3d-calibrate" style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.8); padding: 5px 10px; border-radius: 4px; font-family: monospace; font-size: 12px; color: #fff;">
+                                Double-click model to log 3D coordinate (F12 Console)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Full-Screen Dashboard Modal ===== -->
+        <div id="analysis-modal-overlay" class="modal-overlay hidden" style="z-index: 9000; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(15px);">
+            <div class="modal-content" style="width: 95%; height: 90%; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+                <div class="modal-header" style="padding: 20px 30px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(30, 41, 59, 0.5);">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <h2 style="margin: 0; font-size: 1.8rem; background: linear-gradient(to right, #38bdf8, #818cf8); -webkit-background-clip: text; color: transparent;">Intelligence Dashboard</h2>
+                        <span class="badge" id="analysis-count-badge" style="font-size: 1.1rem; padding: 6px 12px;">0</span>
+                    </div>
+                    <div class="aps-tab-controls vaps-tab-controls" style="display: flex; gap: 10px; align-items: center; flex-wrap: nowrap;">
+                        <input type="text" id="analysis-searchbox" class="modern-input searchbox" placeholder="Search Line / Point..." style="width: 250px;">
+                        <button class="action-btn" id="analyze-btn" title="Run analysis across all files" style="margin: 0; padding: 10px 16px;">Analyze Data</button>
+                        <button class="action-btn" id="export-csv-btn" style="margin: 0; padding: 10px 16px;">Export CSV</button>
+                        
+                        <!-- Master Column Visibility Toggle -->
+                        <div class="col-toggle-wrap">
+                            <button class="action-btn col-toggle-btn" id="analysis-col-toggle-btn" title="Show/Hide Columns" style="margin: 0; padding: 10px 16px;">Columns ☰</button>
+                            <div class="col-toggle-dropdown hidden" id="analysis-col-dropdown" style="width: 280px; max-height: 400px; overflow-y: auto;">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+                        <button class="close-btn" id="close-dashboard-btn" style="font-size: 2rem; margin-left: 15px; color: var(--text-color); cursor: pointer; background: none; border: none;">&times;</button>
+                    </div>
+                </div>
+                
+                <div class="modal-body" style="padding: 20px 30px; flex: 1; overflow: hidden; display: flex; flex-direction: column;">
+                    
+                    <!-- Filter Bar -->
+                    <div class="analysis-filters" id="analysis-filters" style="margin-bottom: 20px; display: flex; gap: 10px;">
+                        <button class="filter-btn active" data-filter="all">All Points</button>
+                        <button class="filter-btn" data-filter="accepted">✅ Accepted</button>
+                        <button class="filter-btn" data-filter="rejected">❌ Rejected</button>
+                        <button class="filter-btn" data-filter="missing">🔴 Missing VAPS</button>
+                        <button class="filter-btn" data-filter="void">⚠️ Void</button>
+                        <button class="filter-btn" data-filter="highOffset">📏 High Offset</button>
+                    </div>
+
+                    <!-- Data Cards Grid (Scrollable) -->
+                    <div class="smart-cards-grid" id="analysis-cards-wrapper" style="flex: 1; min-height: 0; max-height: none;"></div>
+                    
+                    <!-- Stats Footer -->
+                    <div class="analysis-stats-footer" style="padding: 15px 25px; margin-top: 20px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); border-radius: 12px; display: flex; justify-content: space-around; font-size: 1.1em;">
+                        <div><span style="color:#94a3b8">Recorded Points:</span> <strong id="stat-recorded">0</strong></div>
+                        <div><span style="color:#10b981">Accepted:</span> <strong id="stat-accepted">0</strong></div>
+                        <div><span style="color:#ef4444">Rejected:</span> <strong id="stat-rejected">0</strong></div>
+                        <div><span style="color:#f59e0b">Void:</span> <strong id="stat-void">0</strong></div>
+                        <div><span style="color:#64748b">Skipped:</span> <strong id="stat-skipped">0</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <script src="app.js"></script>
+</body>
+
+</html>

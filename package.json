@@ -1,0 +1,51 @@
+{
+  "name": "coordinate-pattern-drawing",
+  "version": "1.0.0",
+  "description": "Coordinate Pattern Drawing (CPD) Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "publish": "electron-builder -p always"
+  },
+  "build": {
+    "appId": "com.ahmed.cpd",
+    "productName": "Seismic QC Analyzer",
+    "directories": {
+      "output": "dist"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ahmeddmax",
+        "repo": "Cordinate-Pattern-Drawing"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "allowElevation": true,
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "keywords": [
+    "seismic",
+    "QC",
+    "vibrators",
+    "map"
+  ],
+  "author": "Ahmed",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^40.8.0",
+    "electron-builder": "^26.8.1"
+  },
+  "dependencies": {
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.8.3"
+  }
+}
