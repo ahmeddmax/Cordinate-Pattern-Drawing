@@ -1,6 +1,6 @@
 {
   "name": "coordinate-pattern-drawing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Coordinate Pattern Drawing (CPD) Desktop Application",
   "main": "main.js",
   "scripts": {
