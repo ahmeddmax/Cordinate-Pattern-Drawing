@@ -13,6 +13,279 @@
     --vaps-color: #10b981;
     --rps-color: #3b82f6;
     --cog-color: #06b6d4;
+    --panel-bg: #1e293b;
+    --transition-speed: 0.4s;
+}
+
+.light-mode {
+    --bg-color: #f1f5f9;
+    --sidebar-bg: rgba(255, 255, 255, 0.85);
+    --stat-card-bg: rgba(255, 255, 255, 0.9);
+    --border-color: rgba(0, 0, 0, 0.1);
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --accent-color: #4f46e5;
+    --accent-hover: #4338ca;
+    --panel-bg: #ffffff;
+}
+
+body {
+    transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+}
+
+.sidebar, .stat-card, .tab-content, .dropzone, .toolbar button, .tooltip, .status-bar, .modal-content {
+    transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease, color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-left: 8px;
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+    transform: scale(1.05);
+}
+
+.theme-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-toggle-btn .sun-icon {
+    position: absolute;
+    transform: translateY(0) rotate(0);
+}
+
+.theme-toggle-btn .moon-icon {
+    position: absolute;
+    transform: translateY(40px) rotate(-45deg);
+}
+
+.light-mode .theme-toggle-btn .sun-icon {
+    transform: translateY(-40px) rotate(45deg);
+}
+
+.light-mode .theme-toggle-btn .moon-icon {
+    transform: translateY(0) rotate(0);
+    color: #f59e0b;
+}
+
+.light-mode .theme-toggle-btn {
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.light-mode .sidebar-tab:not(.active) {
+    color: #64748b;
+}
+
+.light-mode .sidebar-tab:not(.active):hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.light-mode .logo h1 {
+    background: linear-gradient(135deg, #1e293b, #475569);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.light-mode .modern-input {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #1e293b;
+}
+
+.light-mode .modern-input::placeholder {
+    color: #94a3b8;
+}
+
+.light-mode .sidebar-tabs {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.light-mode .data-table th {
+    background: #e2e8f0;
+    color: #475569;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+}
+
+.light-mode .data-table td {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.light-mode .tooltip {
+    background: rgba(255, 255, 255, 0.95);
+    color: #1e293b;
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.light-mode .status-bar {
+    background: rgba(255, 255, 255, 0.92);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    color: #475569;
+}
+
+.light-mode .canvas-container {
+    background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+}
+
+.light-mode .stat-card {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.light-mode .stat-card.highlight .stat-label {
+    color: #065f46;
+}
+
+.light-mode .stat-card.rps-stat .stat-label {
+    color: #1e40af;
+}
+
+.light-mode .stat-card.cog-stat .stat-label {
+    color: #0e7490;
+}
+
+.light-mode .stat-card.highlight .stat-value,
+.light-mode .stat-card.rps-stat .stat-value,
+.light-mode .stat-card.cog-stat .stat-value {
+    text-shadow: none;
+}
+
+/* Modal Light Mode Refinements */
+.light-mode .modal-overlay {
+    background: rgba(241, 245, 249, 0.85) !important;
+}
+
+.light-mode .settings-overlay {
+    background: rgba(15, 23, 42, 0.2) !important; /* Lighter overlay for light mode */
+}
+
+.light-mode .settings-modal, 
+.light-mode .modal-content {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.light-mode .settings-modal-header,
+.light-mode .modal-header {
+    background: rgba(0, 0, 0, 0.03) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-mode .settings-modal-header h2,
+.light-mode .settings-section-title,
+.light-mode .settings-label {
+    color: #1e293b !important;
+}
+
+.light-mode .settings-divider {
+    border-top: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-mode .qc-hint {
+    color: #64748b !important;
+}
+
+.light-mode .analysis-stats-footer {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-mode .col-toggle-dropdown {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-mode .batch-log,
+.light-mode .vaps-stats-bar,
+.light-mode .analysis-card,
+.light-mode .filter-btn {
+    background: rgba(0, 0, 0, 0.04) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    color: #1e293b !important;
+    box-shadow: none !important;
+}
+
+.light-mode .batch-log-title {
+    color: #475569 !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+.light-mode .batch-log-item .batch-status {
+    color: #64748b !important;
+}
+
+.light-mode .batch-badge.sps {
+    background: rgba(100, 116, 139, 0.15) !important;
+    color: #475569 !important;
+}
+
+.light-mode .smart-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+    gap: 16px !important;
+    columns: auto !important; /* Reset columns */
+}
+
+.light-mode .smart-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    margin-bottom: 16px !important;
+}
+
+.light-mode .vaps-stat-value,
+.light-mode .analysis-card-value {
+    text-shadow: none !important;
+}
+
+.light-mode .vaps-stat-label,
+.light-mode .analysis-card-label {
+    color: #64748b !important;
+}
+
+.light-mode .smart-card.expanded .smart-card-body {
+    border-top: 1px dashed rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-mode .card-metric span {
+    color: #64748b !important;
+}
+
+.light-mode .qc-criteria-panel {
+    background: rgba(0, 0, 0, 0.03) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-mode .qc-criteria-header:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+}
+
+.light-mode .qc-criteria-header h3 {
+    color: #1e293b !important;
 }
 
 * {
@@ -104,6 +377,7 @@ body {
     width: 24px;
     height: 24px;
     background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    background-clip: padding-box;
     border-radius: 6px;
     box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
 }
@@ -113,6 +387,7 @@ body {
     font-weight: 600;
     background: linear-gradient(135deg, #e2e8f0, #94a3b8);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -953,8 +1228,9 @@ canvas {
 
 /* Analysis Smart Cards */
 .smart-cards-grid {
-    columns: 320px;
-    column-gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
     max-height: calc(100vh - 380px);
     overflow-y: auto;
     padding-right: 8px;

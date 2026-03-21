@@ -109,6 +109,7 @@ const elements = {
     qcDistPct: document.getElementById('qc-dist-pct'),
     qcSweepsPerPoint: document.getElementById('qc-sweeps-per-point'),
     qcApplyBtn: document.getElementById('qc-apply-btn'),
+    themeToggleBtn: document.getElementById('theme-toggle-btn'),
 };
 
 const ctx = elements.canvas.getContext('2d', { alpha: false });
@@ -165,6 +166,26 @@ elements.mapToggleBtn.addEventListener('click', () => {
         }, 350);
     }
 });
+
+// ============ THEME TOGGLE ============
+
+function initTheme() {
+    const savedTheme = localStorage.getItem('cpd-theme');
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+    }
+}
+
+elements.themeToggleBtn?.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    const isLight = document.body.classList.contains('light-mode');
+    localStorage.setItem('cpd-theme', isLight ? 'light' : 'dark');
+    
+    // Force a re-render to update map colors if they depend on theme
+    render();
+});
+
+initTheme();
 
 // ============ FILE TYPE DETECTION ============
 
@@ -2078,10 +2099,11 @@ function renderApsCharts(validCount, rejPhaseCount, rejDistCount) {
     if (!container || typeof Chart === 'undefined') return;
     container.classList.remove('hidden');
 
-    // Shared Chart.js defaults for dark theme
-    const darkTheme = {
-        color: '#94a3b8',
-        borderColor: 'rgba(255,255,255,0.06)',
+    // Shared Chart.js defaults based on current theme
+    const isLight = document.body.classList.contains('light-mode');
+    const chartTheme = {
+        color: isLight ? '#475569' : '#94a3b8',
+        borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.06)',
         font: { family: 'Outfit, sans-serif', size: 11 }
     };
 
@@ -2135,10 +2157,10 @@ function renderApsCharts(validCount, rejPhaseCount, rejDistCount) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: darkTheme } },
+            plugins: { legend: { labels: chartTheme } },
             scales: {
-                x: { ticks: darkTheme, grid: { color: darkTheme.borderColor } },
-                y: { ticks: darkTheme, grid: { color: darkTheme.borderColor }, beginAtZero: true }
+                x: { ticks: chartTheme, grid: { color: chartTheme.borderColor } },
+                y: { ticks: chartTheme, grid: { color: chartTheme.borderColor }, beginAtZero: true }
             }
         }
     });
@@ -2177,10 +2199,10 @@ function renderApsCharts(validCount, rejPhaseCount, rejDistCount) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: darkTheme } },
+            plugins: { legend: { labels: chartTheme } },
             scales: {
-                x: { stacked: true, ticks: darkTheme, grid: { color: darkTheme.borderColor }, title: { display: true, text: 'Vibrator', color: darkTheme.color } },
-                y: { stacked: true, ticks: darkTheme, grid: { color: darkTheme.borderColor }, beginAtZero: true, title: { display: true, text: 'Violations', color: darkTheme.color } }
+                x: { stacked: true, ticks: chartTheme, grid: { color: chartTheme.borderColor }, title: { display: true, text: 'Vibrator', color: chartTheme.color } },
+                y: { stacked: true, ticks: chartTheme, grid: { color: chartTheme.borderColor }, beginAtZero: true, title: { display: true, text: 'Violations', color: chartTheme.color } }
             }
         }
     });
@@ -2223,10 +2245,10 @@ function renderApsCharts(validCount, rejPhaseCount, rejDistCount) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: darkTheme } },
+            plugins: { legend: { labels: chartTheme } },
             scales: {
-                x: { ticks: darkTheme, grid: { color: darkTheme.borderColor }, title: { display: true, text: 'Vibrator', color: darkTheme.color } },
-                y: { ticks: darkTheme, grid: { color: darkTheme.borderColor }, beginAtZero: true, title: { display: true, text: 'Phase°', color: darkTheme.color } }
+                x: { ticks: chartTheme, grid: { color: chartTheme.borderColor }, title: { display: true, text: 'Vibrator', color: chartTheme.color } },
+                y: { ticks: chartTheme, grid: { color: chartTheme.borderColor }, beginAtZero: true, title: { display: true, text: 'Phase°', color: chartTheme.color } }
             }
         }
     });
@@ -2269,10 +2291,10 @@ function renderApsCharts(validCount, rejPhaseCount, rejDistCount) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: darkTheme } },
+            plugins: { legend: { labels: chartTheme } },
             scales: {
-                x: { ticks: darkTheme, grid: { color: darkTheme.borderColor }, title: { display: true, text: 'Vibrator', color: darkTheme.color } },
-                y: { ticks: darkTheme, grid: { color: darkTheme.borderColor }, beginAtZero: true, title: { display: true, text: 'Distortion%', color: darkTheme.color } }
+                x: { ticks: chartTheme, grid: { color: chartTheme.borderColor }, title: { display: true, text: 'Vibrator', color: chartTheme.color } },
+                y: { ticks: chartTheme, grid: { color: chartTheme.borderColor }, beginAtZero: true, title: { display: true, text: 'Distortion%', color: chartTheme.color } }
             }
         }
     });
@@ -3370,7 +3392,8 @@ function fitToScreen() {
 function render() {
     const rect = elements.canvasWrapper.getBoundingClientRect();
 
-    ctx.fillStyle = '#0f1115';
+    const style = getComputedStyle(document.body);
+    ctx.fillStyle = style.getPropertyValue('--bg-color').trim();
     ctx.fillRect(0, 0, rect.width, rect.height);
 
     if (state.spsPoints.length === 0 && state.vapsRawPoints.length === 0 && state.rpsPoints.length === 0 && state.cogPoints.length === 0) return;
@@ -3380,7 +3403,7 @@ function render() {
 
     // ---- Draw Line Labels (SPS) ----
     if (state.camera.zoom > 0.1 && state.linesMap) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.fillStyle = document.body.classList.contains('light-mode') ? 'rgba(0, 0, 0, 0.4)' : 'rgba(255, 255, 255, 0.4)';
         ctx.font = `${Math.max(10, Math.min(14, 10 * state.camera.zoom))}px Outfit, sans - serif`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
@@ -3866,7 +3889,7 @@ function updateHoverDetection(mouseX, mouseY, rect) {
                     const cogMatch = state.cogPoints.find(c => c.lineName === nearest.lineName && c.pointNumber === nearest.pointNumber);
                     if (cogMatch) {
                         let repeatsStr = (cogMatch.pointIndex && cogMatch.pointIndex > 1) ? ` | <span style="color:#f59e0b">Repeats: ${cogMatch.pointIndex}</span>` : '';
-                        diffsHtml.push(`<div style="font-size:0.75rem; margin-top:4px; color: #06b6d4; border-top:1px solid rgba(255,255,255,0.1); padding-top:4px"><strong>COG:</strong> ${cogMatch.cogState} | <strong>Dev:</strong> ${cogMatch.deviation.toFixed(1)}m${repeatsStr}</div>`);
+                        diffsHtml.push(`<div style="font-size:0.75rem; margin-top:4px; color: #06b6d4; border-top:1px solid var(--border-color); padding-top:4px"><strong>COG:</strong> ${cogMatch.cogState} | <strong>Dev:</strong> ${cogMatch.deviation.toFixed(1)}m${repeatsStr}</div>`);
                     }
                 }
 
@@ -3905,7 +3928,7 @@ function updateHoverDetection(mouseX, mouseY, rect) {
             const typeLabel = nearest.type === 'RPS' ? '🔵 RPS' : (nearest.type === 'COG' ? '🔷 COG' : (nearest.type === 'VAPS' ? '🟢 VAPS' : '⚪ SPS'));
 
             elements.tooltip.innerHTML = `
-            <div style="padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 4px;">
+            <div style="padding-bottom: 4px; border-bottom: 1px solid var(--border-color); margin-bottom: 4px;">
                 <strong>Line:</strong> ${nearest.lineName}
         <strong style="margin-left:8px">Point:</strong> ${nearest.pointNumber}
         <span style="margin-left:8px; font-size:0.7rem; opacity:0.7">${typeLabel}</span>
